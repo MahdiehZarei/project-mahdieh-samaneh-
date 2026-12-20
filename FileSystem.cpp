@@ -71,3 +71,6 @@ void FileSystem::create_file(const string& name){
         current_directory->add_child(new_file);
     }
 }
+const vector<Node*>& FileSystem::get_children() const {
+    return current_directory->get_children();
+}
