@@ -74,3 +74,10 @@ void FileSystem::create_file(const string& name){
 const vector<Node*>& FileSystem::get_children() const {
     return current_directory->get_children();
 }
+File* FileSystem::find_file(const string& path) {
+    Node* target = resolve_path(path); 
+    if (target == nullptr || target->get_is_directory()) {
+        return nullptr;
+    }
+    return static_cast<File*>(target);
+}
