@@ -57,6 +57,7 @@ public:
     bool has_child(const string& name) const {
         return find_child(name) != nullptr;
     }
+    Node* detach_child(const string& name);
 private:
     vector<Node*>children;
 };
