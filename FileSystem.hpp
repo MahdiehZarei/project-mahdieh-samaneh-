@@ -12,6 +12,7 @@ public:
     void create_file(const string& name);
     void cd(const string& path);
     void ls()const;
+    const vector<Node*>& get_children() const;
 private:
     Directory* root;
     Directory* current_directory;
