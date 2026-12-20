@@ -13,6 +13,10 @@ public:
     void cd(const string& path);
     void ls()const;
     const vector<Node*>& get_children() const;
+    File* find_file(const string& path);
+    bool exists(const string& path) const;
+    bool remove(const string& path);
+    bool move(const string& source, const string& destination);
 private:
     Directory* root;
     Directory* current_directory;
