@@ -118,3 +118,102 @@ int main() {
     cout << "\nRESULT: " << passed << "/" << total << '\n';
     return passed == total ? 0 : 1;
 }
+// --- Mahdieh's Tests (FileSystem, Node, Directory, File) ---
+
+    // Test 10: pwd در ریشه (/)
+    total++;
+    output.str("");
+    error.str("");
+    fs.pwd(output);
+    if (output.str() == "/\n") {
+        cout << "Test 10 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 10 FAIL\n";
+    }
+
+    // Test 11: mkdir و بررسی exists
+    total++;
+    output.str("");
+    error.str("");
+    fs.mkdir("docs", output, error);
+    if (fs.exists("/docs") && error.str().empty()) {
+        cout << "Test 11 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 11 FAIL\n";
+    }
+
+    // Test 12: cd به پوشه جدید و بررسی pwd
+    total++;
+    output.str("");
+    error.str("");
+    fs.cd("docs", error);
+    fs.pwd(output);
+    if (output.str() == "/docs\n" && error.str().empty()) {
+        cout << "Test 12 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 12 FAIL\n";
+    }
+
+    // Test 13: cd به پوشه ناموجود (بررسی پیام خطای استاندارد)
+    total++;
+    output.str("");
+    error.str("");
+    fs.cd("nonexistent", error);
+    if (error.str() == "cd: nonexistent: No such file or directory\n") {
+        cout << "Test 13 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 13 FAIL\n";
+    }
+
+    // Test 14: create_file و بررسی ls
+    total++;
+    output.str("");
+    error.str("");
+    fs.create_file("notes.txt", error);
+    fs.ls(output);
+    if (fs.exists("notes.txt") && output.str() == "notes.txt\n" && error.str().empty()) {
+        cout << "Test 14 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 14 FAIL\n";
+    }
+
+    // Test 15: cd به فایل (خطای Not a directory)
+    total++;
+    output.str("");
+    error.str("");
+    fs.cd("notes.txt", error);
+    if (error.str() == "cd: notes.txt: Not a directory\n") {
+        cout << "Test 15 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 15 FAIL\n";
+    }
+
+    // Test 16: move (تغییر نام فایل)
+    total++;
+    if (fs.move("notes.txt", "renamed.txt") && !fs.exists("notes.txt") && fs.exists("renamed.txt")) {
+        cout << "Test 16 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 16 FAIL\n";
+    }
+
+    // Test 17: remove و بازگشت به ریشه با cd("..")
+    total++;
+    output.str("");
+    error.str("");
+    bool removed = fs.remove("renamed.txt");
+    fs.cd("..", error);
+    fs.pwd(output);
+    if (removed && !fs.exists("/docs/renamed.txt") && output.str() == "/\n") {
+        cout << "Test 17 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 17 FAIL\n";
+    }
+    cout << "\nRESULT: " << passed << "/" << total << '\n';
