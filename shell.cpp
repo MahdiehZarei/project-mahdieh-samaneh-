@@ -2,7 +2,6 @@
 #include "ExitCommand.hpp"
 #include "NanoCommand.hpp"
 #include "MvCommand.hpp"
-#include "BigDashHistory.hpp"
 #include "ShellUtils.hpp"
 #include "Wildcard.hpp"
 #include <exception>
@@ -21,19 +20,17 @@ void Shell::register_commands() {
     commands["exit"] = new ExitCommand();
     commands["nano"] = new NanoCommand();
     commands["mv"] = new MvCommand();
-    commands["BigDashHistory"] = new BigDashHistory();
 }
 std::vector<std::string> Shell::parse(const std::string& line) {
     std::vector<std::string> words;
     std::string word;
-    for (size_t i = 0; i < line.length(); i++) {
+    for (int i = 0; i < (int)line.length(); i++) {
         if (line[i] == ' ' || line[i] == '\t') {
             if (!word.empty()) {
                 words.push_back(word);
                 word.clear();
             }
-        }
-        else {
+        } else {
             word += line[i];
         }
     }
@@ -58,19 +55,15 @@ void Shell::run(
         if (words.empty()) {
             continue;
         }
-        BigDashHistory::add_command(line);
         std::string command_name = words[0];
         std::vector<std::string> args;
-        for (size_t i = 1; i < words.size(); i++) {
+        for (int i = 1; i < (int)words.size(); i++) {
             args.push_back(expand_home(words[i]));
         }
-
         try {
             args = expand_wildcards(args, fs);
-
             if (commands.find(command_name) == commands.end()) {
-                error << command_name
-                      << ": command not found" << '\n';
+                error << command_name << ": command not found\n";
                 continue;
             }
             running = commands[command_name]->execute(
