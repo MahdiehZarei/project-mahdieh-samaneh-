@@ -1,6 +1,6 @@
 #include "Shell.hpp"
 #include <iostream>
-int main(){
+int main() {
 Shell shell;
 shell.run(
 std::cin,
