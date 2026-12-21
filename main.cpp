@@ -1,11 +1,11 @@
-#include "FileSystem.hpp"
-
-int main() {
-    FileSystem fs;
-    fs.mkdir("docs");
-    fs.create_file("readme.txt");
-    fs.ls();
-    fs.cd("docs");
-    fs.pwd();
-    return 0;
+#include "Shell.hpp"
+#include <iostream>
+int main(){
+Shell shell;
+shell.run(
+std::cin;
+std::cout;
+std::cerr;
+);
+return 0;
 }

@@ -1,0 +1,109 @@
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include "ExitCommand.hpp"
+#include "BigDashHistory.hpp"
+#include "ShellUtils.hpp"
+#include "FileSystem.hpp"
+
+using namespace std;
+int main() {
+    FileSystem fs;
+    ExitCommand exitCommand;
+    BigDashHistory historyCommand;
+    istringstream input("");
+    ostringstream output;
+    ostringstream error;
+    int passed = 0;
+    int total = 0;
+    bool result;
+    total++;
+    vector<string> args;
+    result = exitCommand.execute(args, fs, input, output, error);
+    if (!result && error.str().empty()) {
+        cout << "Test 1 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 1 FAIL\n";
+    }
+    total++;
+    args.push_back("something");
+    output.str("");
+    error.str("");
+    result = exitCommand.execute(args, fs, input, output, error);
+    if (result && error.str() == "exit: too many arguments\n") {
+        cout << "Test 2 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 2 FAIL\n";
+    }
+    total++;
+    args.push_back("another");
+    output.str("");
+    error.str("");
+    result = exitCommand.execute(args, fs, input, output, error);
+    if (result && error.str() == "exit: too many arguments\n") {
+        cout << "Test 3 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 3 FAIL\n";
+    }
+    total++;
+    BigDashHistory::add_command("pwd");
+    BigDashHistory::add_command("ls");
+    args.clear();
+    output.str("");
+    error.str("");
+    result = historyCommand.execute(args, fs, input, output, error);
+    if (result &&
+        output.str().find("pwd") != string::npos &&
+        output.str().find("ls") != string::npos) {
+        cout << "Test 4 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 4 FAIL\n";
+    }
+    total++;
+    args.push_back("extra");
+    output.str("");
+    error.str("");
+    result = historyCommand.execute(args, fs, input, output, error);
+    if (result &&
+        error.str() == "BigDashHistory: too many arguments\n") {
+        cout << "Test 5 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 5 FAIL\n";
+    }
+    total++;
+    if (expand_home("~") == "/home/ali") {
+        cout << "Test 6 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 6 FAIL\n";
+    }
+    total++;
+    if (expand_home("~/Documents") == "/home/ali/Documents") {
+        cout << "Test 7 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 7 FAIL\n";
+    }
+    total++;
+    if (expand_home("/home/test/file.txt") == "/home/test/file.txt") {
+        cout << "Test 8 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 8 FAIL\n";
+    }
+    total++;
+    if (expand_home("~user") == "~user") {
+        cout << "Test 9 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 9 FAIL\n";
+    }
+    cout << "\nRESULT: " << passed << "/" << total << '\n';
+    return 0;
+}
