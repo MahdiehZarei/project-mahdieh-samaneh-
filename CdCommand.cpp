@@ -9,8 +9,12 @@ bool CdCommand::execute(
 ) {
     (void)input;
     (void)output;
-    if (args.size() != 1) {
-        error << "cd: expected one directory path\n";
+    if (args.empty()) {
+        fs.cd("/home/ali", error);
+        return true;
+    }
+    if (args.size() > 1) {
+        error << "cd: too many arguments\n";
         return true;
     }
     fs.cd(args[0], error);

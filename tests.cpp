@@ -52,7 +52,7 @@ int main() {
         args, fs, input, output, error
     );
     check(
-        result && output.str() == "/home/ali\n",
+        result && output.str() == "/\n",
         "Test 3"
     );
     fs.mkdir("docs", output, error);
@@ -70,7 +70,7 @@ int main() {
         args, fs, input, output, error
     );
     check(
-        result && output.str() == "/home/ali/docs\n",
+        result && output.str() == "/docs\n",
         "Test 5"
     );
     LsCommand lsCommand;
@@ -115,16 +115,14 @@ int main() {
         result && !error.str().empty(),
         "Test 12"
     );
-    cout << "\nRESULT: " << passed << "/" << total << '\n';
-    return passed == total ? 0 : 1;
-}
-// --- Mahdieh's Tests (FileSystem, Node, Directory, File) ---
-
+    // --- Mahdieh's Tests (FileSystem, Node, Directory, File) ---
+    FileSystem fs2;
+    fs2.cd("/", error);
     // Test 10: pwd در ریشه (/)
     total++;
     output.str("");
     error.str("");
-    fs.pwd(output);
+    fs2.pwd(output);
     if (output.str() == "/\n") {
         cout << "Test 10 PASS\n";
         passed++;
@@ -136,8 +134,8 @@ int main() {
     total++;
     output.str("");
     error.str("");
-    fs.mkdir("docs", output, error);
-    if (fs.exists("/docs") && error.str().empty()) {
+    fs2.mkdir("docs", output, error);
+    if (fs2.exists("/docs") && error.str().empty()) {
         cout << "Test 11 PASS\n";
         passed++;
     } else {
@@ -148,8 +146,8 @@ int main() {
     total++;
     output.str("");
     error.str("");
-    fs.cd("docs", error);
-    fs.pwd(output);
+    fs2.cd("docs", error);
+    fs2.pwd(output);
     if (output.str() == "/docs\n" && error.str().empty()) {
         cout << "Test 12 PASS\n";
         passed++;
@@ -161,7 +159,7 @@ int main() {
     total++;
     output.str("");
     error.str("");
-    fs.cd("nonexistent", error);
+    fs2.cd("nonexistent", error);
     if (error.str() == "cd: nonexistent: No such file or directory\n") {
         cout << "Test 13 PASS\n";
         passed++;
@@ -173,9 +171,9 @@ int main() {
     total++;
     output.str("");
     error.str("");
-    fs.create_file("notes.txt", error);
-    fs.ls(output);
-    if (fs.exists("notes.txt") && output.str() == "notes.txt\n" && error.str().empty()) {
+    fs2.create_file("notes.txt", error);
+    fs2.ls(output);
+    if (fs2.exists("notes.txt") && output.str() == "notes.txt\n" && error.str().empty()) {
         cout << "Test 14 PASS\n";
         passed++;
     } else {
@@ -186,7 +184,7 @@ int main() {
     total++;
     output.str("");
     error.str("");
-    fs.cd("notes.txt", error);
+    fs2.cd("notes.txt", error);
     if (error.str() == "cd: notes.txt: Not a directory\n") {
         cout << "Test 15 PASS\n";
         passed++;
@@ -196,7 +194,7 @@ int main() {
 
     // Test 16: move (تغییر نام فایل)
     total++;
-    if (fs.move("notes.txt", "renamed.txt") && !fs.exists("notes.txt") && fs.exists("renamed.txt")) {
+    if (fs2.move("notes.txt", "renamed.txt") && !fs2.exists("notes.txt") && fs2.exists("renamed.txt")) {
         cout << "Test 16 PASS\n";
         passed++;
     } else {
@@ -207,13 +205,15 @@ int main() {
     total++;
     output.str("");
     error.str("");
-    bool removed = fs.remove("renamed.txt");
-    fs.cd("..", error);
-    fs.pwd(output);
-    if (removed && !fs.exists("/docs/renamed.txt") && output.str() == "/\n") {
+    bool removed = fs2.remove("renamed.txt");
+    fs2.cd("..", error);
+    fs2.pwd(output);
+    if (removed && !fs2.exists("/docs/renamed.txt") && output.str() == "/\n") {
         cout << "Test 17 PASS\n";
         passed++;
     } else {
         cout << "Test 17 FAIL\n";
     }
     cout << "\nRESULT: " << passed << "/" << total << '\n';
+    return passed == total ? 0 : 1;
+}
