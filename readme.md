@@ -12,15 +12,15 @@ Wildcard patterns
 Command history using `BigDashHistory`
 
 ## Project Files
-command.hpp
-shell.hpp / Shell.cpp
-exitcommand.hpp / ExitCommand.cpp
-nanocommand.hpp / NanoCommand.cpp
-mvcommand.hpp / MvCommand.cpp
-shellutils.hpp / ShellUtils.cpp
+Command.hpp
+Shell.hpp / Shell.cpp
+ExitCommand.hpp / ExitCommand.cpp
+NanoCommand.hpp / NanoCommand.cpp
+MvCommand.hpp / MvCommand.cpp
+ShellUtils.hpp / ShellUtils.cpp
 wildcard.hpp / Wildcard.cpp
-bigdashhistory.hpp / BigDashHistory.cpp
-bigdashcolor.hpp / BigDashColor.cpp
+BigDashHistory.hpp / BigDashHistory.cpp
+BigDashColor.hpp / BigDashColor.cpp
 node.hpp / Node.cpp
 FileSystem.hpp / FileSystem.cpp
 tests.cpp
