@@ -17,8 +17,6 @@ private:
 public:
     FileSystem();
     ~FileSystem();
-
-    // Directory and file operations
     void pwd(std::ostream& output) const;
 
     void mkdir(
@@ -39,7 +37,6 @@ public:
 
     void ls(std::ostream& output) const;
 
-    // File lookup and management
     const std::vector<Node*>& get_children() const;
 
     File* find_file(const std::string& path);
@@ -53,7 +50,6 @@ public:
         const std::string& destination
     );
 
-    // Current directory
     Directory* get_current_directory() const;
 };
 
