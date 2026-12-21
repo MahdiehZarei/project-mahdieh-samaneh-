@@ -1,5 +1,6 @@
 #ifndef FILESYSTEM_HPP
 #define FILESYSTEM_HPP
+
 #include "Node.hpp"
 #include <iostream>
 #include <string>
@@ -50,6 +51,7 @@ public:
         const std::string& source,
         const std::string& destination
     );
+
     Directory* get_current_directory() const;
 };
 
