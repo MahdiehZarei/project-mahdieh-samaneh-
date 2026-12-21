@@ -1,4 +1,4 @@
-#define mkdircommand_hpp
+#ifndef mkdircommand_hpp
 #define mkdircommand_hpp
 
 #include "Command.hpp"
