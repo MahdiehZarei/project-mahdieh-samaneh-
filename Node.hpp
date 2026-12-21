@@ -1,64 +1,46 @@
 #ifndef NODE_HPP
 #define NODE_HPP
-#include<iostream>
-#include<string>
-#include<vector>
-using namespace std;
-class Node{
+
+#include <iostream>
+#include <string>
+#include <vector>
+class Node {
 public:
-    Node(string n, Node* p,bool is_dir): name(n),parent(p),is_directory(is_dir){}
-    virtual ~Node() {}
-    string get_name() const {return name;}
-    bool get_is_directory() const {return is_directory;}
-    Node* get_parent() {return parent;}
-    virtual void print_info() const=0;
+    Node(const std::string& name, Node* parent, bool is_directory);
+    virtual ~Node();
+    std::string get_name() const;
+    bool get_is_directory() const;
+    Node* get_parent() const;
+    void set_parent(Node* new_parent);
+    void set_name(const std::string& new_name);
+    virtual void print_info() const = 0;
 protected:
-    string name;
+    std::string name;
     Node* parent;
     bool is_directory;
 };
+
 class File : public Node {
 public:
-    File(string n, Node* p): Node(n,p,false),content("") {}
-    void print_info() const override {
-        cout<<"[File] "<<name<<endl;
-    }
-    string get_content()const {return content;}
-    void set_content(const string& text){content=text;}
+    File(const std::string& name, Node* parent);
+    void print_info() const override;
+    std::string get_content() const;
+    void set_content(const std::string& text);
 private:
-    string content;
+    std::string content;
 };
-class Directory : public Node{
+
+class Directory : public Node {
 public:
-    Directory(string n , Node* p): Node(n,p,true) {}
-    ~Directory()override {
-        for(Node* child:children){
-            delete child;
-        }
-        children.clear();
-    }
-    void print_info() const override{
-        cout<<"[Directory] "<<name<<endl;
-    }
-    void add_child(Node* child){
-        children.push_back(child);
-    }
-    const vector<Node*>& get_children()const {
-        return children;
-    }
-    Node* find_child(const string& name)const {
-        for(Node* child : children) {
-            if (child->get_name() == name) {
-                return child;
-            }
-        }
-        return nullptr;
-    }
-    bool has_child(const string& name) const {
-        return find_child(name) != nullptr;
-    }
-    Node* detach_child(const string& name);
+    Directory(const std::string& name, Node* parent);
+    ~Directory() override;
+    void print_info() const override;
+    void add_child(Node* child);
+    Node* find_child(const std::string& name) const;
+    bool has_child(const std::string& name) const;
+    const std::vector<Node*>& get_children() const;
+    Node* detach_child(const std::string& name);
 private:
-    vector<Node*>children;
+    std::vector<Node*> children;
 };
 #endif
