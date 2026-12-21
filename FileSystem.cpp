@@ -256,8 +256,6 @@ bool FileSystem::move(const std::string& source, const std::string& destination)
         dest_dir->add_child(detached);
         return true;
     }
-
-    // تغییر نام یا جابه‌جایی به مسیر جدید
     size_t last_slash = destination.find_last_of('/');
     Directory* dest_parent = nullptr;
     std::string new_name;
