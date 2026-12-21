@@ -10,8 +10,9 @@ public:
     virtual ~Node() {}
     string get_name() const {return name;}
     bool get_is_directory() const {return is_directory;}
-    Node* get_parent() {return parent;}
+    Node* get_parent() const {return parent;}
     virtual void print_info() const=0;
+    virtual int get_size() const{return 0;}
 protected:
     string name;
     Node* parent;
@@ -25,6 +26,7 @@ public:
     }
     string get_content()const {return content;}
     void set_content(const string& text){content=text;}
+    int get_size() const override { return content.size(); }
 private:
     string content;
 };
@@ -58,6 +60,7 @@ public:
         return find_child(name) != nullptr;
     }
     Node* detach_child(const string& name);
+    int get_size() const override { return 4096; }
 private:
     vector<Node*>children;
 };
