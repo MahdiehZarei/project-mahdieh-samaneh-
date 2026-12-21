@@ -25,6 +25,17 @@ node.hpp / Node.cpp
 FileSystem.hpp / FileSystem.cpp
 tests.cpp
 
+## File System & Core Commands (Mahdieh Zarei)
+Tree structure implementation (`Node`, `File`, `Directory`)
+Parent-child management (`find_child`, `has_child`, `detach_child`)
+Path resolution (`resolve_path` supporting absolute/relative paths, `.`, and `..`)
+File and directory operations (`mkdir`, `create_file`, `exists`, `remove`, `move`)
+`std::ostream&` overloads for command integration
+`pwd` command (prints current absolute path)
+`cd` command (supports `/`, `~`, `.`, `..`, and standard error messages)
+`ls` command (supports `-a`, `-l`, `-la`/`-al`, and multiple paths)
+`file` command (identifies node types)
+
 ## Team Members
 Samaneh Soltani
 Mahdieh Zarei
