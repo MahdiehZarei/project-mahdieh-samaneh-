@@ -2,6 +2,10 @@
 #include "ExitCommand.hpp"
 #include "NanoCommand.hpp"
 #include "MvCommand.hpp"
+#include "PwdCommand.hpp"
+#include "CdCommand.hpp"
+#include "LsCommand.hpp"
+#include "FileCommand.hpp"
 #include "ShellUtils.hpp"
 #include "Wildcard.hpp"
 #include <exception>
@@ -20,6 +24,10 @@ void Shell::register_commands() {
     commands["exit"] = new ExitCommand();
     commands["nano"] = new NanoCommand();
     commands["mv"] = new MvCommand();
+    commands["pwd"] = new PwdCommand();
+    commands["cd"] = new CdCommand();
+    commands["ls"] = new LsCommand();
+    commands["file"] = new FileCommand();
 }
 std::vector<std::string> Shell::parse(const std::string& line) {
     std::vector<std::string> words;
