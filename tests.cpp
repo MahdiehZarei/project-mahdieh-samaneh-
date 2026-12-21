@@ -10,6 +10,7 @@
 #include "ShellUtils.hpp"
 
 using namespace std;
+
 int main() {
     FileSystem fs;
     istringstream input("");
@@ -30,21 +31,25 @@ int main() {
         error.str("");
         error.clear();
     };
+
     ExitCommand exitCommand;
     PwdCommand pwdCommand;
     CdCommand cdCommand;
     LsCommand lsCommand;
     FileCommand fileCommand;
     vector<string> args;
+
     bool result = exitCommand.execute(
         args, fs, input, output, error
     );
     check(!result && error.str().empty(), "Test 1");
+
     args = {"extra"};
     result = exitCommand.execute(
         args, fs, input, output, error
     );
     check(result && !error.str().empty(), "Test 2");
+
     args.clear();
     result = pwdCommand.execute(
         args, fs, input, output, error
@@ -53,34 +58,41 @@ int main() {
         result && output.str() == "/\n",
         "Test 3"
     );
+
     fs.mkdir("docs", output, error);
     check(fs.exists("docs"), "Test 4");
+
     args = {"docs"};
     result = cdCommand.execute(
         args, fs, input, output, error
     );
     check(result && error.str().empty(), "Test 5");
+
     args.clear();
     result = pwdCommand.execute(
         args, fs, input, output, error
     );
     check(
         result && output.str() == "/docs\n",
-        "Test 5"
+        "Test 6"
     );
+
     result = lsCommand.execute(
         args, fs, input, output, error
     );
     check(result && error.str().empty(), "Test 7");
+
     args = {"notes.txt"};
     result = fileCommand.execute(
         args, fs, input, output, error
     );
     check(result && fs.exists("notes.txt"), "Test 8");
+
     result = fileCommand.execute(
         args, fs, input, output, error
     );
     check(result && !error.str().empty(), "Test 9");
+
     check(
         expand_home("~") == "/home/ali",
         "Test 10"
@@ -94,94 +106,95 @@ int main() {
         "/home/test/file.txt",
         "Test 12"
     );
-<<<<<<< HEAD
+
     // --- Mahdieh's Tests (FileSystem, Node, Directory, File) ---
     FileSystem fs2;
     fs2.cd("/", error);
-    // Test 10: pwd در ریشه (/)
+
+    // Test 13: pwd در ریشه (/)
     total++;
     output.str("");
     error.str("");
     fs2.pwd(output);
     if (output.str() == "/\n") {
-        cout << "Test 10 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 10 FAIL\n";
-    }
-
-    // Test 11: mkdir و بررسی exists
-    total++;
-    output.str("");
-    error.str("");
-    fs2.mkdir("docs", output, error);
-    if (fs2.exists("/docs") && error.str().empty()) {
-        cout << "Test 11 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 11 FAIL\n";
-    }
-
-    // Test 12: cd به پوشه جدید و بررسی pwd
-    total++;
-    output.str("");
-    error.str("");
-    fs2.cd("docs", error);
-    fs2.pwd(output);
-    if (output.str() == "/docs\n" && error.str().empty()) {
-        cout << "Test 12 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 12 FAIL\n";
-    }
-
-    // Test 13: cd به پوشه ناموجود (بررسی پیام خطای استاندارد)
-    total++;
-    output.str("");
-    error.str("");
-    fs2.cd("nonexistent", error);
-    if (error.str() == "cd: nonexistent: No such file or directory\n") {
         cout << "Test 13 PASS\n";
         passed++;
     } else {
         cout << "Test 13 FAIL\n";
     }
 
-    // Test 14: create_file و بررسی ls
+    // Test 14: mkdir و بررسی exists
     total++;
     output.str("");
     error.str("");
-    fs2.create_file("notes.txt", error);
-    fs2.ls(output);
-    if (fs2.exists("notes.txt") && output.str() == "notes.txt\n" && error.str().empty()) {
+    fs2.mkdir("docs", output, error);
+    if (fs2.exists("/docs") && error.str().empty()) {
         cout << "Test 14 PASS\n";
         passed++;
     } else {
         cout << "Test 14 FAIL\n";
     }
 
-    // Test 15: cd به فایل (خطای Not a directory)
+    // Test 15: cd به پوشه جدید و بررسی pwd
     total++;
     output.str("");
     error.str("");
-    fs2.cd("notes.txt", error);
-    if (error.str() == "cd: notes.txt: Not a directory\n") {
+    fs2.cd("docs", error);
+    fs2.pwd(output);
+    if (output.str() == "/docs\n" && error.str().empty()) {
         cout << "Test 15 PASS\n";
         passed++;
     } else {
         cout << "Test 15 FAIL\n";
     }
 
-    // Test 16: move (تغییر نام فایل)
+    // Test 16: cd به پوشه ناموجود (بررسی پیام خطای استاندارد)
     total++;
-    if (fs2.move("notes.txt", "renamed.txt") && !fs2.exists("notes.txt") && fs2.exists("renamed.txt")) {
+    output.str("");
+    error.str("");
+    fs2.cd("nonexistent", error);
+    if (error.str() == "cd: nonexistent: No such file or directory\n") {
         cout << "Test 16 PASS\n";
         passed++;
     } else {
         cout << "Test 16 FAIL\n";
     }
 
-    // Test 17: remove و بازگشت به ریشه با cd("..")
+    // Test 17: create_file و بررسی ls
+    total++;
+    output.str("");
+    error.str("");
+    fs2.create_file("notes.txt", error);
+    fs2.ls(output);
+    if (fs2.exists("notes.txt") && output.str() == "notes.txt\n" && error.str().empty()) {
+        cout << "Test 17 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 17 FAIL\n";
+    }
+
+    // Test 18: cd به فایل (خطای Not a directory)
+    total++;
+    output.str("");
+    error.str("");
+    fs2.cd("notes.txt", error);
+    if (error.str() == "cd: notes.txt: Not a directory\n") {
+        cout << "Test 18 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 18 FAIL\n";
+    }
+
+    // Test 19: move (تغییر نام فایل)
+    total++;
+    if (fs2.move("notes.txt", "renamed.txt") && !fs2.exists("notes.txt") && fs2.exists("renamed.txt")) {
+        cout << "Test 19 PASS\n";
+        passed++;
+    } else {
+        cout << "Test 19 FAIL\n";
+    }
+
+    // Test 20: remove و بازگشت به ریشه با cd("..")
     total++;
     output.str("");
     error.str("");
@@ -189,16 +202,12 @@ int main() {
     fs2.cd("..", error);
     fs2.pwd(output);
     if (removed && !fs2.exists("/docs/renamed.txt") && output.str() == "/\n") {
-        cout << "Test 17 PASS\n";
+        cout << "Test 20 PASS\n";
         passed++;
     } else {
-        cout << "Test 17 FAIL\n";
+        cout << "Test 20 FAIL\n";
     }
+
     cout << "\nRESULT: " << passed << "/" << total << '\n';
     return passed == total ? 0 : 1;
 }
-=======
-    cout << "\nRESULT: " << passed << "/" << total << '\n';
-    return passed == total ? 0 : 1;
-}
->>>>>>> 31c3999468c22eb1c0309037fddcadce3db7681d
