@@ -10,7 +10,7 @@ bool CdCommand::execute(
     (void)input;
     (void)output;
     if (args.empty()) {
-        fs.cd("/home/ali", error);
+        fs.cd(fs.get_home_dir(), error);
         return true;
     }
     if (args.size() > 1) {

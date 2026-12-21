@@ -10,7 +10,7 @@ class FileSystem {
 private:
     Directory* root;
     Directory* current_directory;
-
+    std::string home_dir="/home/ali";
 public:
     FileSystem();
     ~FileSystem();
@@ -53,6 +53,7 @@ public:
     );
 
     Directory* get_current_directory() const;
+    std::string get_home_dir()const {return home_dir;}
 };
 
 #endif
