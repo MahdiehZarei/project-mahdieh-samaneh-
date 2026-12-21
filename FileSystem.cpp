@@ -210,3 +210,148 @@ Node* FileSystem::resolve_path(const string& path)const{
     }
     return current;
 }
+
+Directory* FileSystem::get_current_directory() const {
+    return current_directory;
+}
+
+bool FileSystem::exists(const std::string& path) const {
+    return resolve_path(path) != nullptr;
+}
+
+bool FileSystem::remove(const std::string& path) {
+    Node* target = resolve_path(path);
+    if (target == nullptr || target == root) {
+        return false;
+    }
+    Directory* parent = static_cast<Directory*>(target->get_parent());
+    if (parent == nullptr) {
+        return false;
+    }
+    Node* detached = parent->detach_child(target->get_name());
+    if (detached != nullptr) {
+        delete detached;
+        return true;
+    }
+    return false;
+}
+
+bool FileSystem::move(const std::string& source, const std::string& destination) {
+    Node* src_node = resolve_path(source);
+    if (src_node == nullptr || src_node == root) {
+        return false;
+    }
+    Directory* src_parent = static_cast<Directory*>(src_node->get_parent());
+    if (src_parent == nullptr) {
+        return false;
+    }
+
+    Node* dest_node = resolve_path(destination);
+    if (dest_node != nullptr && dest_node->get_is_directory()) {
+        // جابه‌جایی به داخل یک پوشه موجود
+        Directory* dest_dir = static_cast<Directory*>(dest_node);
+        Node* detached = src_parent->detach_child(src_node->get_name());
+        if (detached == nullptr) return false;
+        detached->set_parent(dest_dir);
+        dest_dir->add_child(detached);
+        return true;
+    }
+
+    // تغییر نام یا جابه‌جایی به مسیر جدید
+    size_t last_slash = destination.find_last_of('/');
+    Directory* dest_parent = nullptr;
+    std::string new_name;
+
+    if (last_slash == std::string::npos) {
+        dest_parent = current_directory;
+        new_name = destination;
+    } else {
+        std::string parent_path = (last_slash == 0) ? "/" : destination.substr(0, last_slash);
+        new_name = destination.substr(last_slash + 1);
+        Node* p_node = resolve_path(parent_path);
+        if (p_node == nullptr || !p_node->get_is_directory()) {
+            return false;
+        }
+        dest_parent = static_cast<Directory*>(p_node);
+    }
+
+    if (new_name.empty()) {
+        return false;
+    }
+
+    Node* detached = src_parent->detach_child(src_node->get_name());
+    if (detached == nullptr) return false;
+    detached->set_name(new_name);
+    detached->set_parent(dest_parent);
+    dest_parent->add_child(detached);
+    return true;
+}
+
+void FileSystem::pwd(std::ostream& output) const {
+    if (current_directory == root) {
+        output << "/" << '\n';
+        return;
+    }
+    std::string path = "";
+    Node* temp = current_directory;
+    while (temp != root) {
+        path = "/" + temp->get_name() + path;
+        temp = temp->get_parent();
+    }
+    output << path << '\n';
+}
+
+void FileSystem::mkdir(const std::string& name, std::ostream& output, std::ostream& error) {
+    if (current_directory->has_child(name)) {
+        error << "error: directory already exists!" << '\n';
+    } else {
+        Directory* new_dir = new Directory(name, current_directory);
+        current_directory->add_child(new_dir);
+    }
+}
+
+void FileSystem::create_file(const std::string& name, std::ostream& error) {
+    if (current_directory->has_child(name)) {
+        error << "error: file already exists!" << '\n';
+    } else {
+        File* new_file = new File(name, current_directory);
+        current_directory->add_child(new_file);
+    }
+}
+
+void FileSystem::cd(const std::string& path, std::ostream& error) {
+    if (path == "/" || path == "" || path == "~") {
+        current_directory = root;
+        return;
+    }
+    if (path == ".") {
+        return;
+    }
+    if (path == "..") {
+        if (current_directory->get_parent() != nullptr) {
+            current_directory = static_cast<Directory*>(current_directory->get_parent());
+        }
+        return;
+    }
+    Node* target = resolve_path(path);
+    if (target == nullptr) {
+        error << "cd: " << path << ": No such file or directory" << '\n';
+    } else if (!target->get_is_directory()) {
+        error << "cd: " << path << ": Not a directory" << '\n';
+    } else {
+        current_directory = static_cast<Directory*>(target);
+    }
+}
+
+void FileSystem::ls(std::ostream& output) const {
+    const std::vector<Node*>& children = current_directory->get_children();
+    std::vector<std::string> names;
+    for (size_t i = 0; i < children.size(); i++) {
+        names.push_back(children[i]->get_name());
+    }
+    std::sort(names.begin(), names.end());
+    for (size_t i = 0; i < names.size(); i++) {
+        if (names[i][0] == '.') continue;
+        output << names[i] << '\n';
+    }
+}
