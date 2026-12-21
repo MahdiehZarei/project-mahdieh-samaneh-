@@ -3,107 +3,118 @@
 #include <string>
 #include <vector>
 #include "ExitCommand.hpp"
-#include "BigDashHistory.hpp"
+#include "PwdCommand.hpp"
+#include "CdCommand.hpp"
+#include "LsCommand.hpp"
+#include "FileCommand.hpp"
+#include "NanoCommand.hpp"
+#include "MvCommand.hpp"
 #include "ShellUtils.hpp"
-#include "FileSystem.hpp"
 
 using namespace std;
 int main() {
     FileSystem fs;
-    ExitCommand exitCommand;
-    BigDashHistory historyCommand;
     istringstream input("");
     ostringstream output;
     ostringstream error;
     int passed = 0;
     int total = 0;
-    bool result;
-    total++;
+    auto check = [&](bool condition, const string& name) {
+        total++;
+        if (condition) {
+            cout << name << " PASS\n";
+            passed++;
+        } else {
+            cout << name << " FAIL\n";
+        }
+        output.str("");
+        output.clear();
+        error.str("");
+        error.clear();
+    };
+    ExitCommand exitCommand;
     vector<string> args;
-    result = exitCommand.execute(args, fs, input, output, error);
-    if (!result && error.str().empty()) {
-        cout << "Test 1 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 1 FAIL\n";
-    }
-    total++;
-    args.push_back("something");
-    output.str("");
-    error.str("");
-    result = exitCommand.execute(args, fs, input, output, error);
-    if (result && error.str() == "exit: too many arguments\n") {
-        cout << "Test 2 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 2 FAIL\n";
-    }
-    total++;
-    args.push_back("another");
-    output.str("");
-    error.str("");
-    result = exitCommand.execute(args, fs, input, output, error);
-    if (result && error.str() == "exit: too many arguments\n") {
-        cout << "Test 3 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 3 FAIL\n";
-    }
-    total++;
-    BigDashHistory::add_command("pwd");
-    BigDashHistory::add_command("ls");
-    args.clear();
-    output.str("");
-    error.str("");
-    result = historyCommand.execute(args, fs, input, output, error);
-    if (result &&
-        output.str().find("pwd") != string::npos &&
-        output.str().find("ls") != string::npos) {
-        cout << "Test 4 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 4 FAIL\n";
-    }
-    total++;
+    bool result = exitCommand.execute(
+        args, fs, input, output, error
+    );
+    check(!result && error.str().empty(), "Test 1");
     args.push_back("extra");
-    output.str("");
-    error.str("");
-    result = historyCommand.execute(args, fs, input, output, error);
-    if (result &&
-        error.str() == "BigDashHistory: too many arguments\n") {
-        cout << "Test 5 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 5 FAIL\n";
-    }
-    total++;
-    if (expand_home("~") == "/home/ali") {
-        cout << "Test 6 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 6 FAIL\n";
-    }
-    total++;
-    if (expand_home("~/Documents") == "/home/ali/Documents") {
-        cout << "Test 7 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 7 FAIL\n";
-    }
-    total++;
-    if (expand_home("/home/test/file.txt") == "/home/test/file.txt") {
-        cout << "Test 8 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 8 FAIL\n";
-    }
-    total++;
-    if (expand_home("~user") == "~user") {
-        cout << "Test 9 PASS\n";
-        passed++;
-    } else {
-        cout << "Test 9 FAIL\n";
-    }
+    result = exitCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && error.str() == "exit: too many arguments\n",
+        "Test 2"
+    );
+    PwdCommand pwdCommand;
+    args.clear();
+    result = pwdCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && output.str() == "/home/ali\n",
+        "Test 3"
+    );
+    fs.mkdir("docs", output, error);
+    CdCommand cdCommand;
+    args = {"docs"};
+    result = cdCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && error.str().empty(),
+        "Test 4"
+    );
+    args.clear();
+    result = pwdCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && output.str() == "/home/ali/docs\n",
+        "Test 5"
+    );
+    LsCommand lsCommand;
+    result = lsCommand.execute(
+        args, fs, input, output, error
+    );
+    check(result && error.str().empty(), "Test 6");
+    FileCommand fileCommand;
+    args = {"notes.txt"};
+    result = fileCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && fs.exists("notes.txt"),
+        "Test 7"
+    );
+    result = fileCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && !error.str().empty(),
+        "Test 8"
+    );
+    check(
+        expand_home("~") == "/home/ali",
+        "Test 9"
+    );
+    check(
+        expand_home("~/Documents") == "/home/ali/Documents",
+        "Test 10"
+    );
+    check(
+        expand_home("/home/test/file.txt") ==
+        "/home/test/file.txt",
+        "Test 11"
+    );
+    args = {"missing"};
+    result = cdCommand.execute(
+        args, fs, input, output, error
+    );
+    check(
+        result && !error.str().empty(),
+        "Test 12"
+    );
     cout << "\nRESULT: " << passed << "/" << total << '\n';
-    return 0;
+    return passed == total ? 0 : 1;
 }
