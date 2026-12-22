@@ -248,7 +248,6 @@ bool FileSystem::move(const std::string& source, const std::string& destination)
 
     Node* dest_node = resolve_path(destination);
     if (dest_node != nullptr && dest_node->get_is_directory()) {
-        // جابه‌جایی به داخل یک پوشه موجود
         Directory* dest_dir = static_cast<Directory*>(dest_node);
         Node* detached = src_parent->detach_child(src_node->get_name());
         if (detached == nullptr) return false;
